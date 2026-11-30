@@ -75,3 +75,10 @@
 
 ในหน้าต่างพิมพ์ให้ตั้ง Scale เป็นค่าเริ่มต้น (100%) และเลือกกระดาษ A4
 บนมือถือและแทบเลต ระบบจะเปิดแท็บใหม่ที่มีแต่เอกสารแล้วเรียกหน้าต่างพิมพ์ให้ (ต้องอนุญาต pop-up)
+
+## ลิงก์ใช้งาน
+
+- **เปิดระบบ:** https://saharatqateam.github.io/SEED-RECEIVING/ (หน้า GitHub Pages ที่พาไปยังระบบ)
+- **Web app (Apps Script โดยตรง):** https://script.google.com/macros/s/AKfycbxSer0X1dKFHqaq7ulNxLh6I8F2IHyISGCyIHf0zvjdkQIH_LKDcVEIRoBP3bM11QT6/exec
+
+> GitHub Pages รันได้เฉพาะหน้าเว็บแบบ static จึงใช้ `docs/index.html` เป็นหน้าเปิดระบบ ส่วนตัวระบบจริงทำงานบน Google Apps Script
