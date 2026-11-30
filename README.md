@@ -78,7 +78,12 @@
 
 ## ลิงก์ใช้งาน
 
-- **เปิดระบบ:** https://saharatqateam.github.io/SEED-RECEIVING/ (หน้า GitHub Pages ที่พาไปยังระบบ)
-- **Web app (Apps Script โดยตรง):** https://script.google.com/macros/s/AKfycbxSer0X1dKFHqaq7ulNxLh6I8F2IHyISGCyIHf0zvjdkQIH_LKDcVEIRoBP3bM11QT6/exec
+- **เปิดระบบ (GitHub Pages, ไม่มีแถบแจ้งเตือนของ Google):** https://saharatqateam.github.io/SEED-RECEIVING/
+- **Web app / API (Apps Script):** https://script.google.com/macros/s/AKfycbxSer0X1dKFHqaq7ulNxLh6I8F2IHyISGCyIHf0zvjdkQIH_LKDcVEIRoBP3bM11QT6/exec
 
-> GitHub Pages รันได้เฉพาะหน้าเว็บแบบ static จึงใช้ `docs/index.html` เป็นหน้าเปิดระบบ ส่วนตัวระบบจริงทำงานบน Google Apps Script
+### การทำงานบน GitHub Pages
+
+- `docs/index.html` คือไฟล์เดียวกับ `Index.html` หน้าเว็บทำงานบน GitHub Pages แล้วเรียกข้อมูลผ่าน `fetch` ไปยัง `doPost` ใน `Code.gs` (JSON API)
+- ถ้าเปิดผ่าน URL ของ Apps Script ระบบจะใช้ `google.script.run` แทนให้อัตโนมัติ
+- Deployment ของ Apps Script ต้องตั้ง **Who has access = Anyone** เพื่อให้หน้าเว็บภายนอกเรียก API ได้
+- เมื่อแก้ `Index.html` ให้คัดลอกไปทับ `docs/index.html` ด้วย และถ้า URL ของ Web app เปลี่ยน ให้แก้ `API_URL` ใน `Index.html`

@@ -519,9 +519,22 @@ const ICON = {
   check: '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-4.9"/></svg>'
 };
 
+// URL ของ Web app (Apps Script) ที่ใช้เป็น API เมื่อหน้าเว็บโฮสต์ภายนอก เช่น GitHub Pages
+// (ห้ามเขียนเครื่องหมายทับสองตัวติดกันในสตริง จึงใช้ \/ แทน)
+const API_URL = 'https:\/\/script.google.com\/macros\/s\/AKfycbxSer0X1dKFHqaq7ulNxLh6I8F2IHyISGCyIHf0zvjdkQIH_LKDcVEIRoBP3bM11QT6\/exec';
 function call(fn, ...args){
-  return new Promise((resolve, reject) =>
-    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args));
+  if (window.google && google.script && google.script.run){
+    return new Promise((resolve, reject) =>
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args));
+  }
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: fn, args: args })
+  }).then(r => r.json()).then(r => {
+    if (!r.ok) throw new Error(r.error || 'เกิดข้อผิดพลาด');
+    return r.data;
+  });
 }
 function toast(msg, type){
   const el = document.createElement('div');
@@ -938,7 +951,9 @@ async function printCurrent(){
 }
 
 // มือถือ/แทบเลต: พิมพ์จากหน้าต่างใหม่ที่มีแต่เอกสาร (การพิมพ์จาก iframe บนมือถือมักพิมพ์ไม่ครบ)
-const isTouchPrint = () => (window.matchMedia && matchMedia('(pointer:coarse)').matches) || window.innerWidth <= 900;
+// ใช้หน้าต่างใหม่เฉพาะเมื่อหน้าเว็บอยู่ใน iframe ของ Apps Script บนมือถือ (บน GitHub Pages พิมพ์ได้ตรงๆ)
+const isTouchPrint = () => window.self !== window.top &&
+  ((window.matchMedia && matchMedia('(pointer:coarse)').matches) || window.innerWidth <= 900);
 function openPrintWindow(){
   if (!isTouchPrint()) return null;
   try {

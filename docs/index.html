@@ -1,37 +1,1131 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SEED RECEIVING SYSTEM</title>
-<meta http-equiv="refresh" content="1; url=https://script.google.com/macros/s/AKfycbxSer0X1dKFHqaq7ulNxLh6I8F2IHyISGCyIHf0zvjdkQIH_LKDcVEIRoBP3bM11QT6/exec">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%}
-  body{font-family:'Sarabun',-apple-system,'Segoe UI',sans-serif;background:#f5f5f7;color:#1d1d1f;display:grid;place-items:center;padding:24px;box-sizing:border-box}
-  .card{background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:36px 32px;max-width:420px;width:100%;text-align:center}
-  .mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#34c759,#0a8f3c);display:grid;place-items:center;margin:0 auto 16px}
-  h1{margin:0 0 6px;font-size:24px;letter-spacing:.02em}
-  p{margin:0 0 22px;color:#86868b}
-  a.btn{display:inline-block;background:#0071e3;color:#fff;text-decoration:none;font-weight:700;padding:12px 28px;border-radius:999px}
-  a.btn:hover{background:#0077ed}
-  .spin{width:18px;height:18px;border:2.5px solid #e8e8ed;border-top-color:#0071e3;border-radius:50%;animation:s .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
-  @keyframes s{to{transform:rotate(360deg)}}
-  small{display:block;margin-top:18px;color:#a1a1a6;font-size:12px}
+  :root{
+    --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --ink2:#424245; --muted:#86868b;
+    --fill:#f2f2f4; --fill2:#e8e8ed; --hair:rgba(0,0,0,.08);
+    --blue:#0071e3; --blue-h:#0077ed; --blue-soft:rgba(0,113,227,.10);
+    --red:#ff3b30; --red-soft:#ffecea; --green:#34c759;
+    --r-lg:18px; --r-md:14px; --r-sm:10px;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05);
+    --font:'Inter','Sarabun',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --pad:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+  button,input,select{font-family:inherit;font-size:inherit;color:inherit;letter-spacing:inherit}
+  button{cursor:pointer}
+  svg{flex:0 0 auto}
+
+  /* ---------- Nav ---------- */
+  .nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.75);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair)}
+  .nav-in{max-width:1200px;margin:0 auto;height:52px;padding:0 var(--pad);display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;white-space:nowrap}
+  .brand .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#34c759,#0a8f3c);display:grid;place-items:center}
+  .brand .mark svg{width:15px;height:15px}
+  .grow{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--fill);color:var(--ink2);white-space:nowrap}
+  .pill.edit{background:#fff4e0;color:#b25e00}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+  .link{background:none;border:0;color:var(--blue);font-weight:500;padding:6px 8px;border-radius:8px}
+  .link:hover{background:var(--blue-soft)}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1200px;margin:0 auto;padding:22px var(--pad) 120px}
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .eyebrow{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+  .hero h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+  .docno{text-align:right;min-width:0}
+  .cur{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:4px;max-width:100%}
+  .cur span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cur img{width:22px;height:22px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--hair)}
+  .cur.none{color:var(--muted);font-weight:500}
+  .docno .no{display:flex;align-items:baseline;justify-content:flex-end;gap:8px}
+  .docno .k{font-size:11.5px;color:var(--muted);font-weight:500}
+  .docno .v{font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .docno .v.auto{color:var(--muted);font-weight:500;font-size:14px}
+  .del-doc{display:none;margin-top:4px;background:none;border:0;color:var(--red);font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:7px}
+  .del-doc:hover{background:var(--red-soft)}
+  .del-doc.show{display:inline-flex;align-items:center;gap:5px}
+
+  .sec{margin-bottom:16px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}
+  .sec-h h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .sec-h .sub{color:var(--muted);font-size:12.5px}
+  .card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px}
+
+  /* ---------- Company picker ---------- */
+  .companies{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .co{position:relative;display:flex;align-items:center;gap:11px;text-align:left;background:var(--card);border:0;border-radius:var(--r-md);padding:11px 12px;
+    box-shadow:var(--shadow);transition:transform .15s ease, box-shadow .15s ease;min-width:0}
+  .co:hover{transform:translateY(-1px)}
+  .co .logo,.co .mono{width:40px;height:40px;border-radius:50%;flex:0 0 40px}
+  .co .logo{object-fit:cover;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+  .co .mono{display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff}
+  .co .ct{min-width:0;flex:1}
+  .co .s{font-weight:700;font-size:14.5px;letter-spacing:-.01em;line-height:1.25}
+  .co .f{font-size:11.5px;color:var(--muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .co .chk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--fill2);display:grid;place-items:center;flex:0 0 20px;transition:all .15s}
+  .co .chk svg{width:11px;height:11px;opacity:0}
+  .co.on{box-shadow:var(--shadow), inset 0 0 0 2px var(--blue)}
+  .co.on .chk{background:var(--blue);border-color:var(--blue)}
+  .co.on .chk svg{opacity:1}
+  .companies.err .co{box-shadow:var(--shadow), inset 0 0 0 1.5px rgba(255,59,48,.55)}
+
+  /* ---------- Fields ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:12px}
+  .fld label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:0 0 5px 2px}
+  .fld label .req{color:var(--red);margin-left:2px}
+  .in{width:100%;height:40px;padding:0 12px;border:0;border-radius:var(--r-sm);background:var(--fill);outline:none;transition:box-shadow .15s, background .15s;min-width:0}
+  .in::placeholder{color:#a1a1a6}
+  .in:hover{background:var(--fill2)}
+  .in:focus{background:#fff;box-shadow:0 0 0 3px var(--blue-soft), inset 0 0 0 1px var(--blue)}
+  .err{box-shadow:inset 0 0 0 1.5px var(--red)!important;background:#fff5f4!important}
+
+  /* ---------- Items table (desktop) ---------- */
+  .tcard{padding:6px}
+  .tbl-wrap{overflow-x:auto}
+  table.items{width:100%;border-collapse:separate;border-spacing:0;min-width:980px}
+  .items th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 6px 8px;white-space:nowrap;border-bottom:1px solid var(--hair)}
+  .items th.r{text-align:right}
+  .items td{padding:4px 2px;border-bottom:1px solid var(--hair)}
+  .items tbody tr:last-child td{border-bottom:0}
+  .items td.c-no{text-align:center;color:var(--muted);font-weight:600;width:36px;font-variant-numeric:tabular-nums}
+  .items .in{height:36px;padding:0 9px;background:transparent;border-radius:8px}
+  .items tr:hover .in{background:var(--fill)}
+  .items .in:focus{background:#fff}
+  .items .in.num{text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+  .items .in.num::-webkit-inner-spin-button,.items .in.num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .qty{display:flex;gap:4px}
+  .qty .in.num{flex:1;min-width:0}
+  select.unit{flex:0 0 88px;height:36px;border:0;border-radius:8px;background:var(--fill);padding:0 24px 0 9px;font-size:13px;font-weight:500;appearance:none;-webkit-appearance:none;outline:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2386868b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 9px center}
+  select.unit:focus{box-shadow:0 0 0 3px var(--blue-soft), inset 0 0 0 1px var(--blue);background-color:#fff}
+  .items td.c-act{width:70px;white-space:nowrap;text-align:right;padding-right:6px}
+  .ib{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:inline-grid;place-items:center;opacity:0;transition:opacity .15s, background .15s}
+  .items tr:hover .ib,.ib:focus{opacity:1}
+  .ib:hover{background:var(--fill2);color:var(--ink)}
+  .ib.del:hover{background:var(--red-soft);color:var(--red)}
+  .ib svg{width:15px;height:15px}
+  .add-line{width:100%;margin-top:4px;height:42px;border:1.5px dashed var(--fill2);border-radius:12px;background:transparent;color:var(--blue);font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s}
+  .add-line:hover{background:var(--blue-soft);border-color:transparent}
+  .hint{font-size:12px;color:var(--muted);margin:8px 6px 2px}
+  .hint kbd{font-family:inherit;font-size:11px;background:var(--fill);border-radius:5px;padding:1px 6px;color:var(--ink2)}
+
+  /* ---------- Summary ---------- */
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow);padding:12px 16px;min-width:0}
+  .stat .k{font-size:11.5px;color:var(--muted);font-weight:600}
+  .stat .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:3px}
+  .stat .multi{margin-top:4px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.45}
+  .stat .multi small{color:var(--muted);font-weight:500;font-size:12.5px;margin-left:3px}
+  .stat .none{color:#c7c7cc;font-size:24px;font-weight:600}
+
+  /* ---------- Dock ---------- */
+  .dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;padding:6px;
+    background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
+    border-radius:999px;box-shadow:0 10px 36px rgba(0,0,0,.14), inset 0 0 0 1px rgba(0,0,0,.05)}
+  .btn{height:40px;padding:0 15px;border:0;border-radius:999px;background:transparent;font-weight:600;font-size:14px;color:var(--ink);
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .15s, transform .1s}
+  .btn:hover{background:rgba(0,0,0,.05)}
+  .btn:active{transform:scale(.97)}
+  .btn svg{width:16px;height:16px}
+  .btn.primary{background:var(--blue);color:#fff;padding:0 22px}
+  .btn.primary:hover{background:var(--blue-h)}
+  .btn.danger:hover{background:var(--red-soft);color:var(--red)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .dock .sep{width:1px;height:20px;background:var(--hair);margin:0 3px}
+
+  /* ---------- History sheet ---------- */
+  .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;
+    background:rgba(0,0,0,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+  .modal.show{opacity:1;pointer-events:auto}
+  .sheet{background:#fff;border-radius:22px;width:min(1140px,100%);max-height:calc(100vh - 80px);display:flex;flex-direction:column;
+    box-shadow:0 30px 80px rgba(0,0,0,.25);transform:translateY(14px) scale(.985);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .modal.show .sheet{transform:none}
+  .sheet-h{padding:18px 20px 12px}
+  .sheet-h .row{display:flex;align-items:center;gap:10px}
+  .sheet-h h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;flex:1}
+  .close{width:32px;height:32px;border-radius:50%;border:0;background:var(--fill);color:var(--ink2);display:grid;place-items:center}
+  .close:hover{background:var(--fill2)}
+  .tools{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .search{position:relative;flex:1;min-width:220px}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted)}
+  .search .in{padding-left:36px}
+  .seg{display:flex;background:var(--fill);border-radius:10px;padding:3px;overflow-x:auto;max-width:100%}
+  .seg button{border:0;background:transparent;height:30px;padding:0 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .seg button img{width:16px;height:16px;border-radius:50%}
+  .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--ink)}
+  .sheet-b{overflow:auto;padding:0 12px 8px;-webkit-overflow-scrolling:touch}
+  table.hist{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+  .hist th{position:sticky;top:0;background:#fff;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:9px 10px;border-bottom:1px solid var(--hair);white-space:nowrap;z-index:1}
+  .hist td{padding:10px;border-bottom:1px solid var(--hair);vertical-align:middle}
+  .hist tr:hover td{background:#fafafc}
+  .hist .r{text-align:right;font-variant-numeric:tabular-nums}
+  .hist .no{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .tag i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .tag img{width:20px;height:20px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--hair)}
+  .acts{white-space:nowrap;text-align:right}
+  .sbtn{height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:5px}
+  .sbtn:hover{background:var(--blue-soft)}
+  .sbtn.del{color:var(--red);padding:0 9px}
+  .sbtn.del:hover{background:var(--red-soft)}
+  .sbtn svg{width:14px;height:14px}
+  .sheet-f{padding:10px 20px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--hair)}
+  .empty{padding:40px 20px;text-align:center;color:var(--muted)}
+  .hist td.h-sum{display:none}
+
+  /* ---------- Toast / Loading ---------- */
+  #toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
+  .t{display:flex;align-items:center;gap:10px;background:rgba(29,29,31,.92);backdrop-filter:blur(20px);color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:tin .35s cubic-bezier(.2,.8,.2,1)}
+  .t i{width:8px;height:8px;border-radius:50%;background:#a1a1a6;flex:0 0 auto}
+  .t.ok i{background:var(--green)} .t.bad i{background:var(--red)}
+  @keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+  #loading{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(245,245,247,.55);backdrop-filter:blur(3px)}
+  #loading.show{display:flex}
+  .ld{display:flex;align-items:center;gap:12px;background:#fff;padding:14px 20px;border-radius:14px;box-shadow:var(--shadow);font-weight:500}
+  .spin{width:20px;height:20px;border:2.5px solid var(--fill2);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* =================== Tablet (≤1024px) =================== */
+  @media (max-width:1024px){
+    :root{--pad:16px}
+    .companies{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .summary{grid-template-columns:repeat(2,1fr)}
+    .hint{display:none}
+  }
+
+  /* ========= Items + History as cards (≤900px: tablet portrait / phone) ========= */
+  @media (max-width:900px){
+    .tcard{padding:10px;background:transparent;box-shadow:none}
+    table.items,.items tbody{display:block;min-width:0}
+    .items thead{display:none}
+    .items tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;position:relative;background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow);padding:12px 12px 14px;margin-bottom:10px}
+    .items td,.items tbody tr:last-child td{padding:0;border:0;min-width:0}
+    .items td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;color:var(--muted);margin:0 0 3px 2px}
+    .items td.c-no{grid-column:1/-1;text-align:left;width:auto;font-size:13px;color:var(--ink);padding:2px 0 0 2px}
+    .items td.c-no::before{content:'รายการที่ ';color:var(--muted);font-weight:500}
+    .items td.c-act{position:absolute;top:6px;right:6px;width:auto;padding:0}
+    .items td.span2{grid-column:1/-1}
+    .items td.c-wt{order:1} .items td.c-qty{order:2} .items td.c-rem{order:3}
+    .items .in,.items tr:hover .in{background:var(--fill);height:40px}
+    .items .in:focus{background:#fff}
+    select.unit{height:40px;flex-basis:96px}
+    .ib{opacity:1}
+    .tbl-wrap{overflow:visible}
+    .add-line{background:var(--card);box-shadow:var(--shadow);border:0;margin-top:0}
+
+    .modal{padding:0;align-items:stretch}
+    .sheet{border-radius:0;max-height:none;height:100%;width:100%}
+    table.hist,.hist tbody{display:block}
+    .hist thead{display:none}
+    .hist tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 6px;border-bottom:1px solid var(--hair)}
+    .hist td{padding:0;border:0}
+    .hist tr:hover td{background:none}
+    .hist td.no{font-size:15px}
+    .hist td.h-date{text-align:right;color:var(--muted);font-size:12.5px}
+    .hist td.h-co{grid-column:1/-1}
+    .hist td.h-sup{grid-column:1/-1;color:var(--ink2)}
+    .hist td.h-ref,.hist td.h-by{font-size:12.5px;color:var(--muted)}
+    .hist td.h-ref::before{content:'Ref: '}
+    .hist td.h-by{text-align:right}
+    .hist td.h-num{display:none}
+    .hist td.h-sum{display:block;grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+    .hist td.acts{grid-column:1/-1;text-align:left;margin-top:6px;display:flex;gap:6px}
+  }
+
+  /* tablet: item card 4 คอลัมน์ ให้คอมแพค */
+  @media (min-width:601px) and (max-width:900px){
+    .items tr{grid-template-columns:repeat(4,1fr)}
+    .items td.c-qty{grid-column:span 2}
+  }
+
+  /* =================== Phone (≤600px) =================== */
+  @media (max-width:600px){
+    :root{--pad:12px}
+    body{font-size:14px}
+    .nav-in{height:48px}
+    .brand span.txt{display:none}
+    main{padding-top:14px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    .hero{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:14px}
+    .hero h1{font-size:23px}
+    .docno{text-align:left;background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+    .docno .no{justify-content:flex-start}
+    .cur{margin:0;flex:1 1 100%}
+    .del-doc{margin:0}
+    .companies{gap:8px}
+    .co{padding:9px 10px;gap:8px}
+    .co .logo,.co .mono{width:34px;height:34px;flex-basis:34px}
+    .co .f{display:none}
+    .co .s{font-size:13.5px}
+    .co .chk{width:18px;height:18px;flex-basis:18px}
+    .card{padding:12px}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .grid .fld.wide{grid-column:1/-1}
+    .grid .f-date{order:0} .grid .f-by{order:1} .grid .f-sup{order:2} .grid .f-ref{order:3;grid-column:1/-1}
+    .in{height:42px;font-size:16px}
+    .items .in,.items tr:hover .in{font-size:16px}
+    select.unit{font-size:15px}
+    .summary{gap:8px}
+    .stat{padding:10px 12px}
+    .stat .v{font-size:20px}
+    .stat .multi{font-size:14px}
+    .dock{left:0;right:0;bottom:0;transform:none;border-radius:0;justify-content:space-around;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--hair)}
+    .dock .sep{display:none}
+    .dock .btn{flex-direction:column;height:auto;padding:5px 8px;gap:2px;font-size:10.5px;font-weight:600;border-radius:10px;flex:1}
+    .dock .btn svg{width:20px;height:20px}
+    .dock .btn.primary{padding:8px 10px;font-size:12px;border-radius:12px}
+    #toast{top:56px}
+  }
+
+</style>
+<style id="printCss">
+  /* =================== PRINT DOCUMENT (ขาว ดำ เทา / Sarabun) =================== */
+  #printArea{display:none;font-family:'Sarabun',sans-serif;color:#000;background:#fff;letter-spacing:0;
+    font-size:var(--fs,10pt);line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea.measure,#printArea.check{display:block;position:absolute;left:-10000px;top:0;width:190mm}
+  .doc{display:flex;flex-direction:column}
+  /* พิมพ์ 1 แผ่นเสมอ: --zoom < 1 เมื่อรายการมากจนต้องย่อทั้งเอกสาร */
+  #printArea.single .doc{zoom:var(--zoom,1);width:calc(190mm / var(--zoom,1));min-height:calc(270mm / var(--zoom,1))}
+  .p-grow{flex:1 1 auto;min-height:var(--sp)}
+  .p-top{display:flex;align-items:center;justify-content:center;gap:4mm;padding-bottom:calc(var(--sp) * .7)}
+  .p-top img{width:calc(var(--fs) * 4.2);height:calc(var(--fs) * 4.2);object-fit:contain;filter:grayscale(1) contrast(1.1)}
+  .p-company{font-weight:700;font-size:calc(var(--fs) * 1.5);line-height:1.2}
+  .p-addr{font-size:calc(var(--fs) * .85);color:#444;margin-top:.5mm}
+  .p-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4mm;border-top:2px solid #000;border-bottom:.8px solid #000;padding:calc(var(--pad) * 1.6) 1mm;margin-bottom:var(--sp)}
+  .p-bar .l{font-size:calc(var(--fs) * .85);color:#444}
+  .p-bar .c{font-weight:700;font-size:calc(var(--fs) * 1.55);letter-spacing:1.5px;white-space:nowrap}
+  .p-bar .r{text-align:right;font-weight:700;white-space:nowrap}
+  .p-bar .r small{display:block;font-weight:500;font-size:calc(var(--fs) * .8);color:#444}
+  .p-draft{border:1px dashed #000;padding:.3mm 2mm;font-weight:700;display:inline-block}
+  table.p-info{width:100%;border-collapse:collapse;margin-bottom:var(--sp);table-layout:fixed}
+  .p-info td{border:.8px solid #888;padding:var(--pad) calc(var(--pad) * 1.8);vertical-align:top;overflow-wrap:anywhere}
+  .p-info td.k{background:#ebebeb;font-weight:700;width:17%;white-space:nowrap}
+  .p-info td.v{width:33%}
+  table.p-items{width:100%;border-collapse:collapse;table-layout:fixed}
+  .p-items th{background:#d9d9d9;border:.8px solid #444;font-weight:700;padding:var(--pad) 1mm;text-align:center;vertical-align:middle;line-height:1.2}
+  .p-items td{border:.8px solid #777;padding:var(--pad) 1.2mm;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+  .p-items tbody tr:nth-child(even) td{background:#f3f3f3}
+  .p-items .r{text-align:right}
+  .p-items .c{text-align:center}
+  table.p-sum{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:calc(var(--sp) * .8)}
+  .p-sum td{border:.8px solid #777;padding:var(--pad) calc(var(--pad) * 1.6);text-align:center;vertical-align:middle}
+  .p-sum tr.k td{background:#ebebeb;font-weight:700;font-size:calc(var(--fs) * .9)}
+  .p-sum tr.v td{font-weight:700;font-size:calc(var(--fs) * 1.1)}
+  .p-sign{display:grid;grid-template-columns:1fr 1fr;gap:10mm;break-inside:avoid;page-break-inside:avoid}
+  .p-sign .box{border:.8px solid #777;padding:calc(var(--pad) * 2) 5mm calc(var(--pad) * 2.2);text-align:center}
+  .p-sign .ttl{font-weight:700}
+  .p-sign .line{border-bottom:.8px solid #000;height:var(--sig);margin:0 6mm}
+  .p-sign .nm{margin-top:1.2mm}
+  .p-sign .dt{margin-top:calc(var(--pad) * 1.4);color:#333}
+  .multi .p-items thead{display:table-header-group}
+  .multi .p-items tr{break-inside:avoid;page-break-inside:avoid}
+
+  @page{size:A4 portrait;margin:10mm}
+  @media print{
+    html,body{background:#fff!important}
+    #app,#historyModal,#toast,#loading{display:none!important}
+    #printArea{display:block!important;position:static!important;width:auto!important}
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="mark">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 7 9 4 4 4c0 5 3 7 8 7z"/><path d="M12 13c0-3.5 2.5-6 8-6 0 4.5-3 6-8 6z"/></svg>
+
+<script type="application/json" id="boot"><?!= bootstrap ?></script>
+
+<div id="app">
+  <nav class="nav"><div class="nav-in">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 7 9 4 4 4c0 5 3 7 8 7z"/><path d="M12 13c0-3.5 2.5-6 8-6 0 4.5-3 6-8 6z"/></svg></span>
+      <span class="txt">Seed Receiving</span>
     </div>
-    <h1>SEED RECEIVING SYSTEM</h1>
-    <p><span class="spin"></span>กำลังเปิดระบบรับเข้าเมล็ดพันธุ์...</p>
-    <a class="btn" id="go" href="https://script.google.com/macros/s/AKfycbxSer0X1dKFHqaq7ulNxLh6I8F2IHyISGCyIHf0zvjdkQIH_LKDcVEIRoBP3bM11QT6/exec">เปิดระบบ</a>
-    <small>ระบบทำงานบน Google Apps Script · ข้อมูลบันทึกใน Google Sheets</small>
+    <div class="grow"></div>
+    <span id="mode" class="pill"><span class="dot"></span><span id="modeText">New Receiving</span></span>
+    <button class="link" onclick="openHistory()">History</button>
+  </div></nav>
+
+  <main>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Seed Receiving System</div>
+        <h1>รับเข้าเมล็ดพันธุ์</h1>
+      </div>
+      <div class="docno">
+        <div class="no"><span class="k">Receiving No.</span><span class="v auto" id="docNo">สร้างอัตโนมัติเมื่อบันทึก</span></div>
+        <button class="del-doc" id="delDoc" onclick="deleteRecord(state.receivingNo)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>ลบเอกสารนี้</button>
+      </div>
+    </div>
+
+    <!-- Company -->
+    <section class="sec">
+      <div class="sec-h"><h2>รับเข้าในนาม</h2><span class="sub">เลือกบริษัท</span></div>
+      <div class="companies" id="companies"></div>
+    </section>
+
+    <!-- 1. Receiving Information -->
+    <section class="sec">
+      <div class="sec-h"><h2>ข้อมูลการรับเข้า</h2><span class="sub">Receiving Information</span></div>
+      <div class="card">
+        <div class="grid">
+          <div class="fld f-date"><label>Receiving Date<span class="req">*</span></label><input class="in" id="fDate" type="date"></div>
+          <div class="fld wide f-sup"><label>Supplier<span class="req">*</span></label><input class="in" id="fSupplier" list="dlSupplier" autocomplete="off" placeholder="บริษัทผู้ส่งสินค้า"></div>
+          <div class="fld f-ref"><label>Reference No.</label><input class="in" id="fRef" autocomplete="off" placeholder="PO / Invoice / DN"></div>
+          <div class="fld f-by"><label>Received By<span class="req">*</span></label><input class="in" id="fBy" list="dlReceiver" autocomplete="off" placeholder="ผู้รับสินค้า"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Seed Items -->
+    <section class="sec">
+      <div class="sec-h"><h2>รายการเมล็ดพันธุ์</h2><span class="sub">Seed Items</span></div>
+      <div class="card tcard">
+        <div class="tbl-wrap">
+          <table class="items">
+            <thead>
+              <tr>
+                <th style="text-align:center">No.</th>
+                <th style="width:11%">Crop *</th>
+                <th style="width:13%">Variety *</th>
+                <th style="width:10%">Product Code</th>
+                <th style="width:11%">Lot Number</th>
+                <th class="r" style="width:7%">Package</th>
+                <th style="width:18%;text-align:right;padding-right:96px">Quantity</th>
+                <th class="r" style="width:9%">Net Wt (kg)</th>
+                <th>Remarks</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <button class="add-line" onclick="addItem()">
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Add Item
+        </button>
+        <div class="hint"><kbd>Enter</kbd> ไปแถวถัดไป / สร้างแถวใหม่ &nbsp;·&nbsp; <kbd>Ctrl</kbd>+<kbd>S</kbd> บันทึก &nbsp;·&nbsp; <kbd>Ctrl</kbd>+<kbd>P</kbd> พิมพ์ A4</div>
+      </div>
+    </section>
+
+    <!-- 3. Summary -->
+    <section class="sec">
+      <div class="summary">
+        <div class="stat"><div class="k">Total Items</div><div class="v" id="sItems">0</div></div>
+        <div class="stat"><div class="k">Total Packages</div><div class="v" id="sPkg">0</div></div>
+        <div class="stat"><div class="k">Total Quantity</div><div id="sQty"></div></div>
+        <div class="stat"><div class="k">Total Net Weight</div><div class="v"><span id="sWt">0.000</span><small>kg</small></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. Dock -->
+  <div class="dock">
+    <button class="btn" onclick="addItem()">
+      <svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add Item</button>
+    <button class="btn danger" onclick="clearForm()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2.5 2.5v3h3"/></svg>Clear</button>
+    <button class="btn" onclick="openHistory()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/></svg>History</button>
+    <span class="sep"></span>
+    <button class="btn" onclick="printCurrent()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 6V2h8v4"/><rect x="1.5" y="6" width="13" height="6" rx="1.5"/><path d="M4 10h8v4H4z" fill="#fff"/></svg>Print A4</button>
+    <button class="btn primary" id="btnSave" onclick="save()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Save</button>
   </div>
-  <script>
-    setTimeout(function () { location.replace(document.getElementById('go').href); }, 600);
-  </script>
+</div>
+
+<!-- History sheet -->
+<div id="historyModal" class="modal" onclick="if(event.target===this)closeHistory()">
+  <div class="sheet">
+    <div class="sheet-h">
+      <div class="row">
+        <h3>History</h3>
+        <button class="sbtn" onclick="loadHistory()">รีเฟรช</button>
+        <button class="close" onclick="closeHistory()" title="ปิด"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="tools">
+        <div class="search">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4" stroke-linecap="round"/></svg>
+          <input class="in" id="hSearch" placeholder="ค้นหาเลขที่ / Supplier / Ref / ผู้รับ" oninput="renderHistory()">
+        </div>
+        <div class="seg" id="hSeg"></div>
+      </div>
+    </div>
+    <div class="sheet-b">
+      <table class="hist">
+        <thead><tr>
+          <th>Receiving No.</th><th>Date</th><th>Company</th><th>Supplier</th><th>Reference</th><th>Received By</th>
+          <th class="r">Items</th><th class="r">Pkg</th><th class="r">Net Wt (kg)</th><th></th>
+        </tr></thead>
+        <tbody id="hBody"></tbody>
+      </table>
+    </div>
+    <div class="sheet-f" id="hFoot"></div>
+  </div>
+</div>
+
+<datalist id="dlSupplier"></datalist>
+<datalist id="dlReceiver"></datalist>
+<datalist id="dlCrop"></datalist>
+<datalist id="dlVariety"></datalist>
+
+<div id="toast"></div>
+<div id="loading"><div class="ld"><div class="spin"></div><span id="loadingText">กำลังทำงาน...</span></div></div>
+<div id="printArea"></div>
+
+<script>
+/* ======================= CONFIG / STATE ======================= */
+const FIELDS = ['crop','variety','productCode','lotNumber','package','quantity','unit','netWeight','remarks'];
+const CO_COLORS = ['#0071e3','#ff9f0a','#34c759','#af52de'];
+let COMPANIES = [];
+let UNITS = ['กิโลกรัม','กรัม','เมล็ด','ซอง'];
+let state = { receivingNo:'', company:'', items:[] };
+let dirty = false;
+let varietyMap = {};
+let historyList = [];
+let hFilter = '';
+
+const $ = s => document.querySelector(s);
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defaultUnit = () => store.get('seed_lastUnit') || UNITS[0];
+const blankItem = () => ({crop:'',variety:'',productCode:'',lotNumber:'',package:'',quantity:'',unit:defaultUnit(),netWeight:'',remarks:''});
+const DATA_FIELDS = FIELDS.filter(f => f !== 'unit');
+const isFilled = it => DATA_FIELDS.some(f => String(it[f] == null ? '' : it[f]).trim() !== '');
+const toNum = v => { const n = parseFloat(String(v).replace(/,/g,'')); return isNaN(n) ? 0 : n; };
+const fmt = (n, min, max) => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits:min, maximumFractionDigits:max});
+const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const dmy = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s.slice(8,10) + '/' + s.slice(5,7) + '/' + s.slice(0,4) : (s || '');
+const coByName = name => COMPANIES.find(c => c.name === name);
+const coColor = name => { const i = COMPANIES.findIndex(c => c.name === name); return i < 0 ? '#c7c7cc' : CO_COLORS[i % CO_COLORS.length]; };
+
+const ICON = {
+  dup: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>',
+  del: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',
+  check: '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.3 2.3 4.7-4.9"/></svg>'
+};
+
+// URL ของ Web app (Apps Script) ที่ใช้เป็น API เมื่อหน้าเว็บโฮสต์ภายนอก เช่น GitHub Pages
+// (ห้ามเขียนเครื่องหมายทับสองตัวติดกันในสตริง จึงใช้ \/ แทน)
+const API_URL = 'https:\/\/script.google.com\/macros\/s\/AKfycbxSer0X1dKFHqaq7ulNxLh6I8F2IHyISGCyIHf0zvjdkQIH_LKDcVEIRoBP3bM11QT6\/exec';
+function call(fn, ...args){
+  if (window.google && google.script && google.script.run){
+    return new Promise((resolve, reject) =>
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args));
+  }
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: fn, args: args })
+  }).then(r => r.json()).then(r => {
+    if (!r.ok) throw new Error(r.error || 'เกิดข้อผิดพลาด');
+    return r.data;
+  });
+}
+function toast(msg, type){
+  const el = document.createElement('div');
+  el.className = 't ' + (type || '');
+  el.innerHTML = '<i></i><span></span>';
+  el.lastChild.textContent = msg;
+  $('#toast').appendChild(el);
+  setTimeout(() => el.remove(), type === 'bad' ? 6000 : 3200);
+}
+function loading(on, text){
+  $('#loadingText').textContent = text || 'กำลังทำงาน...';
+  $('#loading').classList.toggle('show', !!on);
+}
+function errMsg(e){ return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/,''); }
+
+/* ======================= INIT ======================= */
+function applyConfig(cfg){
+  if (!cfg) return;
+  if (cfg.companies && cfg.companies.length) COMPANIES = cfg.companies;
+  if (cfg.units && cfg.units.length) UNITS = cfg.units;
+  renderCompanies();
+}
+function init(){
+  try { applyConfig(JSON.parse($('#boot').textContent)); } catch (e) {}
+  resetForm();
+  call('getInitData').then(d => {
+    if (!COMPANIES.length) { applyConfig(d); resetForm(); }
+    varietyMap = d.varietyMap || {};
+    fillList('#dlSupplier', d.suppliers); fillList('#dlReceiver', d.receivers);
+    fillList('#dlCrop', d.crops); fillList('#dlVariety', d.varieties);
+  }).catch(e => toast('โหลดข้อมูลเริ่มต้นไม่สำเร็จ: ' + errMsg(e), 'bad'));
+
+  ['#fDate','#fSupplier','#fRef','#fBy'].forEach(id => $(id).addEventListener('input', e => { dirty = true; e.target.classList.remove('err'); }));
+
+  $('#companies').addEventListener('click', e => {
+    const b = e.target.closest('.co'); if (!b) return;
+    setCompany(b.dataset.name); dirty = true;
+  });
+
+  const tb = $('#itemsBody');
+  const onEdit = e => {
+    const inp = e.target; if (!inp.dataset.f) return;
+    const i = +inp.closest('tr').dataset.i;
+    state.items[i][inp.dataset.f] = inp.value;
+    if (inp.dataset.f === 'unit') store.set('seed_lastUnit', inp.value);
+    inp.classList.remove('err');
+    dirty = true; calc();
+  };
+  tb.addEventListener('input', onEdit);
+  tb.addEventListener('change', e => {
+    if (e.target.tagName === 'SELECT') onEdit(e);
+    const inp = e.target;
+    if (inp.dataset.f !== 'variety') return;
+    const i = +inp.closest('tr').dataset.i;
+    const m = varietyMap[inp.value.trim().toLowerCase()];
+    if (!m) return;
+    const tr = inp.closest('tr');
+    if (!state.items[i].crop && m.crop){ state.items[i].crop = m.crop; tr.querySelector('[data-f="crop"]').value = m.crop; }
+    if (!state.items[i].productCode && m.productCode){ state.items[i].productCode = m.productCode; tr.querySelector('[data-f="productCode"]').value = m.productCode; }
+  });
+  tb.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const i = +b.closest('tr').dataset.i;
+    if (b.dataset.act === 'del') delItem(i);
+    if (b.dataset.act === 'dup') dupItem(i);
+  });
+  tb.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.dataset.f) return;
+    e.preventDefault();
+    const f = e.target.dataset.f;
+    const i = +e.target.closest('tr').dataset.i;
+    if (i === state.items.length - 1) addItem(f);
+    else focusCell(i + 1, f);
+  });
+
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 's'){ e.preventDefault(); save(); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'p'){ e.preventDefault(); printCurrent(); }
+    else if (k === 'escape' && $('#historyModal').classList.contains('show')) closeHistory();
+  });
+  window.addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
+}
+function fillList(sel, arr){ $(sel).innerHTML = (arr || []).map(v => `<option value="${esc(v)}">`).join(''); }
+function addToList(sel, v){
+  v = String(v || '').trim(); if (!v) return;
+  const dl = $(sel);
+  if (![...dl.options].some(o => o.value.toLowerCase() === v.toLowerCase())) dl.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">`);
+}
+
+/* ======================= COMPANY ======================= */
+function coMark(c, i){
+  return c.logo ? `<img class="logo" src="${esc(c.logo)}" alt="">`
+    : `<div class="mono" style="background:${CO_COLORS[i % CO_COLORS.length]}">${esc((c.short || c.name).trim().charAt(0))}</div>`;
+}
+function renderCompanies(){
+  $('#companies').innerHTML = COMPANIES.map((c, i) => `
+    <button type="button" class="co" data-name="${esc(c.name)}">
+      ${coMark(c, i)}
+      <div class="ct"><div class="s">${esc(c.short || c.name)}</div><div class="f">${esc(c.name)}</div></div>
+      <span class="chk">${ICON.check}</span>
+    </button>`).join('');
+  setCompany(state.company);
+}
+function setCompany(name){
+  state.company = name || '';
+  document.querySelectorAll('.co').forEach(b => b.classList.toggle('on', b.dataset.name === state.company));
+  $('#companies').classList.remove('err');
+  if (state.company) store.set('seed_lastCompany', state.company);
+}
+
+/* ======================= ITEMS ======================= */
+function rowHtml(it, i){
+  const t = (f, extra, cls) => `<input class="in${cls ? ' ' + cls : ''}" data-f="${f}" value="${esc(it[f])}" ${extra || ''} autocomplete="off">`;
+  const unitOpts = UNITS.map(u => `<option${u === it.unit ? ' selected' : ''}>${esc(u)}</option>`).join('');
+  return `<tr data-i="${i}">
+    <td class="c-no">${i + 1}</td>
+    <td data-label="Crop *">${t('crop','list="dlCrop" placeholder="ชนิดพืช"')}</td>
+    <td data-label="Variety *">${t('variety','list="dlVariety" placeholder="ชื่อพันธุ์"')}</td>
+    <td data-label="Product Code">${t('productCode')}</td>
+    <td data-label="Lot Number">${t('lotNumber')}</td>
+    <td data-label="Package">${t('package','type="number" inputmode="numeric" min="0" step="1"', 'num')}</td>
+    <td data-label="Quantity / หน่วย" class="span2 c-qty"><div class="qty">${t('quantity','type="number" inputmode="decimal" min="0" step="any"', 'num')}<select class="unit" data-f="unit">${unitOpts}</select></div></td>
+    <td data-label="Net Weight (kg)" class="c-wt">${t('netWeight','type="number" inputmode="decimal" min="0" step="0.001"', 'num')}</td>
+    <td data-label="Remarks" class="span2 c-rem">${t('remarks')}</td>
+    <td class="c-act"><button class="ib" data-act="dup" title="คัดลอกแถว" tabindex="-1">${ICON.dup}</button><button class="ib del" data-act="del" title="ลบรายการ" tabindex="-1">${ICON.del}</button></td>
+  </tr>`;
+}
+function renderItems(){
+  $('#itemsBody').innerHTML = state.items.map(rowHtml).join('');
+  calc();
+}
+function focusCell(i, f){
+  const el = document.querySelector(`#itemsBody tr[data-i="${i}"] [data-f="${f || 'crop'}"]`);
+  if (el){ el.focus(); if (el.select) el.select(); }
+}
+function addItem(focusField){
+  const last = state.items[state.items.length - 1];
+  const it = blankItem();
+  if (last && last.unit) it.unit = last.unit;
+  state.items.push(it);
+  dirty = true;
+  renderItems();
+  focusCell(state.items.length - 1, typeof focusField === 'string' ? focusField : 'crop');
+}
+function dupItem(i){
+  const c = Object.assign({}, state.items[i]);
+  c.lotNumber = '';
+  state.items.splice(i + 1, 0, c);
+  dirty = true; renderItems(); focusCell(i + 1, 'lotNumber');
+}
+function delItem(i){
+  if (isFilled(state.items[i]) && !confirm(`ลบรายการที่ ${i + 1} ?`)) return;
+  state.items.splice(i, 1);
+  if (!state.items.length) state.items.push(blankItem());
+  dirty = true; renderItems();
+}
+function totals(items){
+  const f = items.filter(isFilled);
+  const byUnit = {};
+  f.forEach(it => {
+    if (String(it.quantity).trim() === '') return;
+    const u = it.unit || '-';
+    byUnit[u] = (byUnit[u] || 0) + toNum(it.quantity);
+  });
+  const qty = UNITS.filter(u => byUnit[u] != null).map(u => ({unit:u, value:byUnit[u]}))
+    .concat(Object.keys(byUnit).filter(u => UNITS.indexOf(u) < 0).map(u => ({unit:u, value:byUnit[u]})));
+  return {
+    items: f.length,
+    packages: f.reduce((s, it) => s + toNum(it.package), 0),
+    weight: Math.round(f.reduce((s, it) => s + toNum(it.netWeight), 0) * 1000) / 1000,
+    qty: qty
+  };
+}
+function calc(){
+  const t = totals(state.items);
+  $('#sItems').textContent = fmt(t.items, 0, 0);
+  $('#sPkg').textContent = fmt(t.packages, 0, 3);
+  $('#sWt').textContent = fmt(t.weight, 3, 3);
+  $('#sQty').innerHTML = t.qty.length
+    ? '<div class="multi">' + t.qty.map(q => `<div>${fmt(q.value, 0, 3)}<small>${esc(q.unit)}</small></div>`).join('') + '</div>'
+    : '<div class="none">—</div>';
+}
+
+/* ======================= FORM ======================= */
+function updateMode(){
+  const no = state.receivingNo;
+  const d = $('#docNo');
+  d.textContent = no || 'สร้างอัตโนมัติเมื่อบันทึก';
+  d.classList.toggle('auto', !no);
+  $('#mode').classList.toggle('edit', !!no);
+  $('#modeText').textContent = no ? 'Editing' : 'New Receiving';
+  $('#delDoc').classList.toggle('show', !!no);
+}
+function resetForm(){
+  state = { receivingNo:'', company:'', items:[blankItem()] };
+  const lastCo = store.get('seed_lastCompany') || '';
+  setCompany(COMPANIES.some(c => c.name === lastCo) ? lastCo : '');
+  $('#fDate').value = todayStr();
+  $('#fSupplier').value = ''; $('#fRef').value = '';
+  $('#fBy').value = store.get('seed_lastReceivedBy') || '';
+  document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
+  dirty = false;
+  updateMode(); renderItems();
+}
+function clearForm(){
+  if (dirty && !confirm('ข้อมูลที่ยังไม่บันทึกจะหายไป ต้องการล้างแบบฟอร์มหรือไม่?')) return;
+  resetForm();
+  window.scrollTo({top:0, behavior:'smooth'});
+  toast('ล้างแบบฟอร์มแล้ว');
+}
+function collect(){
+  return {
+    receivingNo: state.receivingNo,
+    company: state.company,
+    receivingDate: $('#fDate').value,
+    supplier: $('#fSupplier').value.trim(),
+    referenceNo: $('#fRef').value.trim(),
+    receivedBy: $('#fBy').value.trim(),
+    items: state.items.filter(isFilled).map(it => {
+      const o = {};
+      FIELDS.forEach(f => o[f] = String(it[f] == null ? '' : it[f]).trim());
+      if (o.quantity === '') o.unit = '';
+      return o;
+    })
+  };
+}
+function validate(d){
+  const errs = [];
+  document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
+  if (!d.company){ errs.push('บริษัทที่รับเข้าในนาม'); $('#companies').classList.add('err'); }
+  if (!d.receivingDate){ errs.push('Receiving Date'); $('#fDate').classList.add('err'); }
+  if (!d.supplier){ errs.push('Supplier'); $('#fSupplier').classList.add('err'); }
+  if (!d.receivedBy){ errs.push('Received By'); $('#fBy').classList.add('err'); }
+  if (!d.items.length) errs.push('รายการเมล็ดพันธุ์อย่างน้อย 1 รายการ');
+  let badRow = false;
+  const mark = (i, f) => { badRow = true; const el = document.querySelector(`#itemsBody tr[data-i="${i}"] [data-f="${f}"]`); el && el.classList.add('err'); };
+  state.items.forEach((it, i) => {
+    if (!isFilled(it)) return;
+    ['crop','variety'].forEach(f => { if (!String(it[f]).trim()) mark(i, f); });
+    ['package','quantity','netWeight'].forEach(f => {
+      const v = String(it[f]).trim();
+      if (v !== '' && (isNaN(parseFloat(v)) || parseFloat(v) < 0)) mark(i, f);
+    });
+  });
+  if (badRow) errs.push('Crop / Variety ทุกรายการ และตัวเลขต้องไม่ติดลบ');
+  if (errs.length){
+    toast('กรุณากรอก: ' + errs.join(', '), 'bad');
+    const first = document.querySelector('.err');
+    if (first){ first.scrollIntoView({behavior:'smooth', block:'center'}); if (first.focus) first.focus({preventScroll:true}); }
+    return false;
+  }
+  return true;
+}
+
+/* ======================= SAVE ======================= */
+let saving = false;
+async function save(){
+  if (saving) return false;
+  const d = collect();
+  if (!validate(d)) return false;
+  saving = true; $('#btnSave').disabled = true;
+  loading(true, 'กำลังบันทึก...');
+  try {
+    const wasNew = !state.receivingNo;
+    const res = await call('saveReceiving', d);
+    state.receivingNo = res.receivingNo;
+    state.items = state.items.filter(isFilled);
+    if (!state.items.length) state.items.push(blankItem());
+    dirty = false;
+    updateMode(); renderItems();
+    store.set('seed_lastReceivedBy', d.receivedBy);
+    addToList('#dlSupplier', d.supplier); addToList('#dlReceiver', d.receivedBy);
+    d.items.forEach(it => {
+      addToList('#dlCrop', it.crop); addToList('#dlVariety', it.variety);
+      varietyMap[it.variety.toLowerCase()] = {crop: it.crop, productCode: it.productCode};
+    });
+    toast((wasNew ? 'บันทึกแล้ว · ' : 'อัปเดตแล้ว · ') + res.receivingNo, 'ok');
+    return true;
+  } catch (e){
+    toast('บันทึกไม่สำเร็จ: ' + errMsg(e), 'bad');
+    return false;
+  } finally {
+    saving = false; $('#btnSave').disabled = false; loading(false);
+  }
+}
+
+/* ======================= DELETE (saved document) ======================= */
+async function deleteRecord(no){
+  if (!no) return;
+  if (!confirm(`ลบเอกสาร ${no} ?\n\nข้อมูลส่วนหัวและรายการเมล็ดพันธุ์ทั้งหมดของเอกสารนี้จะถูกลบออกจากชีตถาวร และกู้คืนไม่ได้`)) return;
+  loading(true, 'กำลังลบ ' + no + '...');
+  try {
+    await call('deleteReceiving', no);
+    historyList = historyList.filter(h => h.receivingNo !== no);
+    if ($('#historyModal').classList.contains('show')) renderHistory();
+    if (state.receivingNo === no){ dirty = false; resetForm(); }
+    toast('ลบเอกสาร ' + no + ' แล้ว', 'ok');
+  } catch (e){
+    toast('ลบไม่สำเร็จ: ' + errMsg(e), 'bad');
+  } finally { loading(false); }
+}
+
+/* ======================= HISTORY ======================= */
+function openHistory(){
+  $('#historyModal').classList.add('show');
+  $('#hSearch').value = '';
+  renderSeg();
+  loadHistory();
+  if (window.innerWidth > 900) setTimeout(() => $('#hSearch').focus(), 60);
+}
+function closeHistory(){ $('#historyModal').classList.remove('show'); }
+function renderSeg(){
+  const opts = [{v:'', l:'ทั้งหมด'}].concat(COMPANIES.map(c => ({v:c.name, l:c.short || c.name, logo:c.logo})));
+  $('#hSeg').innerHTML = opts.map(o => `<button class="${o.v === hFilter ? 'on' : ''}" data-v="${esc(o.v)}">${o.logo ? `<img src="${esc(o.logo)}" alt="">` : ''}${esc(o.l)}</button>`).join('');
+  $('#hSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; hFilter = b.dataset.v; renderSeg(); renderHistory(); };
+}
+async function loadHistory(){
+  $('#hBody').innerHTML = '<tr><td colspan="10" class="empty">กำลังโหลด...</td></tr>';
+  try {
+    historyList = await call('getHistory');
+    renderHistory();
+  } catch (e){
+    $('#hBody').innerHTML = `<tr><td colspan="10" class="empty">โหลดไม่สำเร็จ: ${esc(errMsg(e))}</td></tr>`;
+  }
+}
+function renderHistory(){
+  const q = $('#hSearch').value.trim().toLowerCase();
+  const list = historyList.filter(h => (!hFilter || h.company === hFilter) && (!q ||
+    [h.receivingNo, h.receivingDate, dmy(h.receivingDate), h.company, h.supplier, h.referenceNo, h.receivedBy].join(' ').toLowerCase().includes(q)));
+  $('#hBody').innerHTML = list.length ? list.map(h => {
+    const co = coByName(h.company);
+    return `<tr>
+      <td class="no">${esc(h.receivingNo)}</td>
+      <td class="h-date" style="white-space:nowrap">${esc(dmy(h.receivingDate))}</td>
+      <td class="h-co"><span class="tag">${co && co.logo ? `<img src="${esc(co.logo)}" alt="">` : `<i style="background:${coColor(h.company)}"></i>`}${esc(co ? co.short : (h.company || '-'))}</span></td>
+      <td class="h-sup">${esc(h.supplier)}</td>
+      <td class="h-ref">${esc(h.referenceNo || '-')}</td>
+      <td class="h-by">${esc(h.receivedBy)}</td>
+      <td class="r h-num">${fmt(h.totalItems,0,0)}</td>
+      <td class="r h-num">${fmt(h.totalPackages,0,3)}</td>
+      <td class="r h-num">${fmt(h.totalNetWeight,3,3)}</td>
+      <td class="h-sum">${fmt(h.totalItems,0,0)} รายการ · ${fmt(h.totalPackages,0,3)} บรรจุภัณฑ์ · ${fmt(h.totalNetWeight,3,3)} kg</td>
+      <td class="acts"><button class="sbtn" data-open="${esc(h.receivingNo)}">เปิด / แก้ไข</button>
+        <button class="sbtn" data-print="${esc(h.receivingNo)}">Print</button>
+        <button class="sbtn del" data-del="${esc(h.receivingNo)}" title="ลบเอกสาร">${ICON.del}</button></td>
+    </tr>`; }).join('') : '<tr><td colspan="10" class="empty">ไม่พบเอกสาร</td></tr>';
+  $('#hBody').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.open) openRecord(b.dataset.open);
+    if (b.dataset.print) printRecord(b.dataset.print);
+    if (b.dataset.del) deleteRecord(b.dataset.del);
+  };
+  $('#hFoot').textContent = `แสดง ${list.length} จาก ${historyList.length} เอกสาร`;
+}
+function normItems(items){
+  return items.length ? items.map(it => {
+    const o = blankItem();
+    FIELDS.forEach(f => o[f] = it[f] === '' || it[f] == null ? '' : String(it[f]));
+    if (!o.unit) o.unit = defaultUnit();
+    return o;
+  }) : [blankItem()];
+}
+async function openRecord(no){
+  if (dirty && !confirm('ข้อมูลในแบบฟอร์มปัจจุบันยังไม่บันทึก ต้องการเปิดเอกสารอื่นแทนหรือไม่?')) return;
+  loading(true, 'กำลังเปิด ' + no + '...');
+  try {
+    const d = await call('getReceiving', no);
+    state.receivingNo = d.receivingNo;
+    state.items = normItems(d.items);
+    setCompany(d.company);
+    $('#fDate').value = d.receivingDate; $('#fSupplier').value = d.supplier;
+    $('#fRef').value = d.referenceNo; $('#fBy').value = d.receivedBy;
+    document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
+    dirty = false;
+    updateMode(); renderItems();
+    closeHistory();
+    window.scrollTo({top:0, behavior:'smooth'});
+    toast('เปิด ' + no + ' แล้ว แก้ไขแล้วกด Save เพื่ออัปเดต', 'ok');
+  } catch (e){
+    toast('เปิดเอกสารไม่สำเร็จ: ' + errMsg(e), 'bad');
+  } finally { loading(false); }
+}
+async function printRecord(no){
+  const w = openPrintWindow();
+  loading(true, 'กำลังเตรียมเอกสาร...');
+  try {
+    const d = await call('getReceiving', no);
+    loading(false);
+    await printDoc(d, w);
+  } catch (e){
+    loading(false);
+    if (w) w.close();
+    toast('พิมพ์ไม่สำเร็จ: ' + errMsg(e), 'bad');
+  }
+}
+
+/* ======================= PRINT A4 ======================= */
+async function printCurrent(){
+  let d = collect();
+  if (!d.items.length){ toast('ยังไม่มีรายการสำหรับพิมพ์', 'bad'); return; }
+  let doSave = false;
+  if (dirty || !state.receivingNo){
+    doSave = confirm('เอกสารนี้ยังไม่ได้บันทึก (หรือมีการแก้ไข)\n\nOK = บันทึกก่อนแล้วพิมพ์\nCancel = พิมพ์ฉบับร่างโดยไม่บันทึก');
+    if (!doSave) d.draft = true;
+  }
+  const w = openPrintWindow();
+  if (doSave){
+    const ok = await save();
+    if (!ok){ if (w) w.close(); return; }
+    d = collect();
+  }
+  await printDoc(d, w);
+}
+
+// มือถือ/แทบเลต: พิมพ์จากหน้าต่างใหม่ที่มีแต่เอกสาร (การพิมพ์จาก iframe บนมือถือมักพิมพ์ไม่ครบ)
+// ใช้หน้าต่างใหม่เฉพาะเมื่อหน้าเว็บอยู่ใน iframe ของ Apps Script บนมือถือ (บน GitHub Pages พิมพ์ได้ตรงๆ)
+const isTouchPrint = () => window.self !== window.top &&
+  ((window.matchMedia && matchMedia('(pointer:coarse)').matches) || window.innerWidth <= 900);
+function openPrintWindow(){
+  if (!isTouchPrint()) return null;
+  try {
+    const w = window.open('', '_blank');
+    const T = s => '<' + s + '>';   // แยกแท็ก ไม่ให้ Apps Script ดึง meta/title ออกจากสตริง
+    if (w) w.document.write(T('!DOCTYPE html') + T('meta charset="utf-8"') + T('meta name="viewport" content="width=device-width, initial-scale=1"') + '<p style="font:16px sans-serif;padding:24px;color:#666">กำลังเตรียมเอกสาร...</p>');
+    return w;
+  } catch (e){ return null; }
+}
+
+function buildPrintHtml(d){
+  const t = totals(d.items);
+  const co = coByName(d.company) || { name: d.company || '', address:'', logo:'' };
+  const now = new Date();
+  const printed = dmy(todayStr()) + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const numCell = (v, min, max) => (v === '' || v == null) ? '' : fmt(toNum(v), min, max);
+  const rows = d.items.map((it, i) => `<tr>
+      <td class="c">${i + 1}</td>
+      <td>${esc(it.crop)}</td>
+      <td>${esc(it.variety)}</td>
+      <td>${esc(it.productCode)}</td>
+      <td>${esc(it.lotNumber)}</td>
+      <td class="r">${numCell(it.package, 0, 3)}</td>
+      <td class="r">${numCell(it.quantity, 0, 3)}${it.quantity !== '' && it.quantity != null ? ' ' + esc(it.unit) : ''}</td>
+      <td class="r">${numCell(it.netWeight, 3, 3)}</td>
+      <td>${esc(it.remarks)}</td>
+    </tr>`).join('');
+  const qtyText = t.qty.length ? t.qty.map(q => fmt(q.value, 0, 3) + ' ' + esc(q.unit)).join('<br>') : '-';
+  const no = d.receivingNo || '';
+  return `<div class="doc">
+    <div class="p-top">
+      ${co.logo ? `<img src="${esc(co.logo)}" alt="">` : ''}
+      <div>
+        <div class="p-company">${esc(co.name)}</div>
+        ${co.address ? `<div class="p-addr">${esc(co.address)}</div>` : ''}
+      </div>
+    </div>
+    <div class="p-bar">
+      <div class="l">Printed ${esc(printed)}</div>
+      <div class="c">SEED RECEIVING FORM</div>
+      <div class="r">${no ? '<small>Receiving No.</small>' + esc(no) : '<span class="p-draft">DRAFT · ยังไม่บันทึก</span>'}</div>
+    </div>
+    <table class="p-info">
+      <tr><td class="k">Receiving No.</td><td class="v"><b>${esc(no || '-')}</b></td>
+          <td class="k">Receiving Date</td><td class="v">${esc(dmy(d.receivingDate))}</td></tr>
+      <tr><td class="k">Supplier</td><td class="v">${esc(d.supplier)}</td>
+          <td class="k">Reference No.</td><td class="v">${esc(d.referenceNo || '-')}</td></tr>
+      <tr><td class="k">Received By</td><td class="v">${esc(d.receivedBy)}</td>
+          <td class="k">Company</td><td class="v">${esc(co.short || co.name || '-')}</td></tr>
+    </table>
+    <table class="p-items">
+      <colgroup>
+        <col style="width:4.5%"><col style="width:10%"><col style="width:13.5%"><col style="width:11%"><col style="width:13%">
+        <col style="width:7.5%"><col style="width:15%"><col style="width:9.5%"><col style="width:16%">
+      </colgroup>
+      <thead><tr>
+        <th>No.</th><th>Crop</th><th>Variety</th><th>Product Code</th><th>Lot Number</th>
+        <th>Package</th><th>Quantity</th><th>Net Weight (kg)</th><th>Remarks</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <table class="p-sum">
+      <tr class="k"><td>Total Items</td><td>Total Packages</td><td>Total Quantity</td><td>Total Net Weight</td></tr>
+      <tr class="v"><td>${fmt(t.items,0,0)}</td><td>${fmt(t.packages,0,3)}</td><td>${qtyText}</td><td>${fmt(t.weight,3,3)} kg</td></tr>
+    </table>
+    <div class="p-grow"></div>
+    <div class="p-sign">
+      <div class="box">
+        <div class="ttl">Received By / ผู้รับสินค้า</div>
+        <div class="line"></div>
+        <div class="nm">( ${esc(d.receivedBy) || '&nbsp;'.repeat(40)} )</div>
+        <div class="dt">Date ......../......../............</div>
+      </div>
+      <div class="box">
+        <div class="ttl">Checked By / ผู้ตรวจสอบ</div>
+        <div class="line"></div>
+        <div class="nm">( ${'&nbsp;'.repeat(50)} )</div>
+        <div class="dt">Date ......../......../............</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setScale(pa, fs){
+  const r = Math.max(0, Math.min(1, (fs - 7) / 3.5));
+  pa.style.setProperty('--fs', fs + 'pt');
+  pa.style.setProperty('--pad', (0.45 + r * 1.15).toFixed(2) + 'mm');
+  pa.style.setProperty('--sp', (2 + r * 3).toFixed(2) + 'mm');
+  pa.style.setProperty('--sig', (9 + r * 6).toFixed(2) + 'mm');
+}
+
+function waitImages(el){
+  const imgs = [...el.querySelectorAll('img')].filter(i => !i.complete);
+  return Promise.race([
+    Promise.all(imgs.map(i => new Promise(r => { i.onload = i.onerror = r; }))),
+    new Promise(r => setTimeout(r, 3000))
+  ]);
+}
+
+async function printDoc(d, w){
+  const pa = $('#printArea');
+  pa.removeAttribute('style');
+  pa.className = 'measure';
+  pa.innerHTML = buildPrintHtml(d);
+  try {
+    await Promise.all([document.fonts.load('400 10pt Sarabun'), document.fonts.load('700 10pt Sarabun')]);
+    await document.fonts.ready;
+  } catch (e) {}
+  await waitImages(pa);
+
+  // ความสูงที่ใช้ได้ของ A4: 297mm - ขอบบนล่าง 20mm = 277mm (เผื่อ 2%)
+  const limitPx = 277 * 96 / 25.4 * 0.98;
+  const MAX_FS = 10.5, MIN_FS = 7;
+  let fit = false;
+  for (let fs = MAX_FS; fs >= MIN_FS - 0.001; fs -= 0.25){
+    setScale(pa, +fs.toFixed(2));
+    if (pa.scrollHeight <= limitPx){ fit = true; break; }
+  }
+
+  // รายการมากเกินกว่าจะลดตัวอักษรได้อีก → ย่อทั้งเอกสาร (zoom) ให้พอดี A4 1 แผ่นเสมอ ไม่ตัดข้อมูล
+  let zoom = 1;
+  if (!fit){
+    for (let k = 0; k < 8; k++){
+      pa.style.width = (190 / zoom) + 'mm';           // กว้างขึ้นตามสัดส่วน เพื่อให้หลังย่อแล้วเต็มความกว้างกระดาษ
+      const nz = Math.min(1, limitPx / pa.scrollHeight);
+      if (Math.abs(nz - zoom) < 0.002){ zoom = nz; break; }
+      zoom = nz;
+    }
+    pa.style.width = (190 / zoom) + 'mm';
+    while (pa.scrollHeight * zoom > limitPx && zoom > 0.15){ zoom *= 0.98; pa.style.width = (190 / zoom) + 'mm'; }
+    zoom = Math.floor(zoom * 1000) / 1000;
+  }
+  pa.style.width = '';
+  pa.style.setProperty('--zoom', zoom);
+  // ตรวจความสูงจริงหลังย่อ (เส้นขอบบางไม่ย่อตาม) แล้วลดต่อจนพอดี 1 แผ่น
+  pa.className = 'single check';
+  const doc = pa.querySelector('.doc');
+  while (doc.getBoundingClientRect().height > limitPx && zoom > 0.15){
+    zoom = Math.floor(zoom * 0.98 * 1000) / 1000;
+    pa.style.setProperty('--zoom', zoom);
+  }
+  pa.className = 'single';   // 1 แผ่นเสมอ: ลายเซ็นชิดท้ายกระดาษ ให้เอกสารสมดุล
+
+  if (w && !w.closed && writePrintWindow(w, pa)) return;
+  setTimeout(() => window.print(), 80);
+}
+
+function writePrintWindow(w, pa){
+  try {
+    const css = $('#printCss').textContent;
+    // หมายเหตุ: ห้ามมี "//" หรือแท็ก <meta>/<title>/<link>/</body> เขียนตรงๆ ในสตริง JS
+    // เพราะตัวโหลดหน้าเว็บของ Apps Script จะตัด/ย้ายออก ทำให้สคริปต์พังทั้งหน้า
+    const T = s => '<' + s + '>';
+    const html = T('!DOCTYPE html') + T('html lang="th"') + T('head') + T('meta charset="utf-8"') +
+      T('meta name="viewport" content="width=device-width, initial-scale=1"') + T('title') + 'Seed Receiving Form' + T('/title') +
+      T('link href="https:\/\/fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet"') +
+      T('style') + css + ' html,body{margin:0;background:#fff} #printArea{display:block!important;position:static!important;width:190mm;margin:0 auto}' +
+      ' @media screen{body{background:#e9e9ec;padding:12px 0} #printArea{padding:10mm;box-sizing:content-box;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}}' + T('/style') +
+      T('/head') + T('body') + '<div id="printArea" class="single" style="' + esc(pa.getAttribute('style') || '') + '">' + pa.innerHTML + '</div>' + T('/body') + T('/html');
+    w.document.open(); w.document.write(html); w.document.close();
+    const go = () => { try { w.focus(); w.print(); } catch (e) {} };
+    const ready = (w.document.fonts && w.document.fonts.ready) ? w.document.fonts.ready : Promise.resolve();
+    ready.then(() => setTimeout(go, 400));
+    pa.className = ''; pa.innerHTML = '';
+    return true;
+  } catch (e){
+    try { w.close(); } catch (x) {}
+    return false;
+  }
+}
+
+init();
+</script>
 </body>
 </html>

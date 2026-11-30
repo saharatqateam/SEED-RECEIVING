@@ -42,6 +42,24 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+// JSON API สำหรับหน้าเว็บที่โฮสต์ภายนอก (เช่น GitHub Pages): POST {action, args}
+function doPost(e) {
+  let out;
+  try {
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const api = {
+      getInitData: getInitData, saveReceiving: saveReceiving, getHistory: getHistory,
+      getReceiving: getReceiving, deleteReceiving: deleteReceiving
+    };
+    const fn = api[req.action];
+    if (!fn) throw new Error('Unknown action: ' + req.action);
+    out = { ok: true, data: fn.apply(null, req.args || []) };
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 function clientConfig_() {
   const logos = (typeof LOGOS !== 'undefined') ? LOGOS : {};   // LOGOS อยู่ท้ายไฟล์นี้
   return {
