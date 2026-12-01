@@ -5,6 +5,7 @@
 
 ## ความสามารถ
 
+- **ประเภทการรับเข้า:** รับเข้าปกติ (Regular) หรือ Sample — แสดงป้าย SAMPLE บนเอกสารพิมพ์และใน History
 - **รับเข้าในนาม 4 บริษัท** พร้อมโลโก้: พัลซาร์ · สุวรรณ์พิงคาร · ออร์บิ · เค็งโคโซได
 - **ข้อมูลการรับเข้า:** Receiving No. (สร้างอัตโนมัติ `RCV-YYMM-0001`), Receiving Date, Supplier, Reference No., Received By
 - **รายการเมล็ดพันธุ์ไม่จำกัด:** Crop, Variety, Product Code, Lot Number, Package, Quantity + หน่วย (กิโลกรัม / กรัม / เมล็ด / ซอง), Net Weight (kg), Remarks
@@ -45,7 +46,7 @@
 
 **Receiving** (1 แถวต่อ 1 เลขที่เอกสาร)
 
-`Receiving No. | Receiving Date | Supplier | Reference No. | Received By | Total Items | Total Packages | Total Net Weight (kg) | Created At | Updated At | Company`
+`Receiving No. | Receiving Date | Supplier | Reference No. | Received By | Total Items | Total Packages | Total Net Weight (kg) | Created At | Updated At | Company | Receiving Type`
 
 **Receiving_Items** (หลายแถวต่อ 1 เลขที่เอกสาร)
 

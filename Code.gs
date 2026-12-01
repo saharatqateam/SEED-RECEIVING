@@ -26,8 +26,8 @@ const SHEET_HEADER = 'Receiving';
 const SHEET_ITEMS = 'Receiving_Items';
 
 const HEADER_COLS = ['Receiving No.', 'Receiving Date', 'Supplier', 'Reference No.', 'Received By',
-  'Total Items', 'Total Packages', 'Total Net Weight (kg)', 'Created At', 'Updated At', 'Company'];
-const HEADER_FMT = ['@', '@', '@', '@', '@', '0', '#,##0', '#,##0.000', '@', '@', '@'];
+  'Total Items', 'Total Packages', 'Total Net Weight (kg)', 'Created At', 'Updated At', 'Company', 'Receiving Type'];
+const HEADER_FMT = ['@', '@', '@', '@', '@', '0', '#,##0', '#,##0.000', '@', '@', '@', '@'];
 
 const ITEM_COLS = ['Receiving No.', 'No.', 'Crop', 'Variety', 'Product Code', 'Lot Number',
   'Package', 'Quantity', 'Net Weight (kg)', 'Remarks', 'Unit'];
@@ -191,7 +191,8 @@ function saveReceiving(p) {
     receivingDate: str_(p.receivingDate),
     supplier: str_(p.supplier),
     referenceNo: str_(p.referenceNo),
-    receivedBy: str_(p.receivedBy)
+    receivedBy: str_(p.receivedBy),
+    receivingType: str_(p.receivingType) === 'Sample' ? 'Sample' : 'Regular'
   };
   if (!CONFIG.COMPANIES.some(function (c) { return c.name === h.company; })) throw new Error('กรุณาเลือกบริษัทที่รับเข้าในนาม');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(h.receivingDate)) throw new Error('กรุณาระบุ Receiving Date');
@@ -240,7 +241,7 @@ function saveReceiving(p) {
     }
 
     const row = [h.receivingNo, h.receivingDate, h.supplier, h.referenceNo, h.receivedBy,
-      items.length, totalPackages, totalNetWeight, createdAt, now, h.company];
+      items.length, totalPackages, totalNetWeight, createdAt, now, h.company, h.receivingType];
     ensureRows_(hs, rowNum);
     hs.getRange(rowNum, 1, 1, row.length).setNumberFormats([HEADER_FMT]).setValues([row]);
 
@@ -274,7 +275,8 @@ function getHistory() {
       receivingNo: str_(r[0]), receivingDate: str_(r[1]), supplier: str_(r[2]),
       referenceNo: str_(r[3]), receivedBy: str_(r[4]),
       totalItems: Number(r[5]) || 0, totalPackages: Number(r[6]) || 0, totalNetWeight: Number(r[7]) || 0,
-      createdAt: str_(r[8]), updatedAt: str_(r[9]), company: str_(r[10])
+      createdAt: str_(r[8]), updatedAt: str_(r[9]), company: str_(r[10]),
+      receivingType: str_(r[11]) || 'Regular'
     };
   }).sort(function (a, b) {
     return (b.receivingDate + b.createdAt).localeCompare(a.receivingDate + a.createdAt);
@@ -331,7 +333,7 @@ function getReceiving(no) {
   return {
     receivingNo: str_(r[0]), receivingDate: str_(r[1]), supplier: str_(r[2]),
     referenceNo: str_(r[3]), receivedBy: str_(r[4]), updatedAt: str_(r[9]),
-    company: str_(r[10]), items: items
+    company: str_(r[10]), receivingType: str_(r[11]) || 'Regular', items: items
   };
 }
 

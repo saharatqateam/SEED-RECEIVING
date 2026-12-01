@@ -178,6 +178,12 @@
   .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
   .tag i{width:8px;height:8px;border-radius:50%;display:inline-block}
   .tag img{width:20px;height:20px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--hair)}
+  .tag.smp{color:#b25e00;background:#fff4e0;border-radius:999px;padding:2px 8px;font-size:11.5px;margin-left:4px}
+  .seg2{display:inline-flex;background:var(--fill);border-radius:12px;padding:4px;gap:4px}
+  .seg2 button{border:0;background:transparent;height:38px;padding:0 18px;border-radius:9px;font-weight:600;color:var(--ink2);display:inline-flex;align-items:center;gap:7px}
+  .seg2 button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--ink)}
+  .seg2 button.on.smp{color:#b25e00}
+  .seg2 i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.7}
   .acts{white-space:nowrap;text-align:right}
   .sbtn{height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:5px}
   .sbtn:hover{background:var(--blue-soft)}
@@ -312,6 +318,7 @@
   .p-bar .r{text-align:right;font-weight:700;white-space:nowrap}
   .p-bar .r small{display:block;font-weight:500;font-size:calc(var(--fs) * .8);color:#444}
   .p-draft{border:1px dashed #000;padding:.3mm 2mm;font-weight:700;display:inline-block}
+  .p-type{display:inline-block;border:1.5px solid #000;padding:0 2mm;margin-left:2.5mm;font-size:calc(var(--fs) * .95);letter-spacing:1px;vertical-align:middle}
   table.p-info{width:100%;border-collapse:collapse;margin-bottom:var(--sp);table-layout:fixed}
   .p-info td{border:.8px solid #888;padding:var(--pad) calc(var(--pad) * 1.8);vertical-align:top;overflow-wrap:anywhere}
   .p-info td.k{background:#ebebeb;font-weight:700;width:17%;white-space:nowrap}
@@ -321,6 +328,7 @@
   .p-items td{border:.8px solid #777;padding:var(--pad) 1.2mm;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
   .p-items tbody tr:nth-child(even) td{background:#f3f3f3}
   .p-items .r{text-align:right}
+  .p-items td.q{white-space:nowrap}
   .p-items .c{text-align:center}
   table.p-sum{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:calc(var(--sp) * .8)}
   .p-sum td{border:.8px solid #777;padding:var(--pad) calc(var(--pad) * 1.6);text-align:center;vertical-align:middle}
@@ -375,6 +383,15 @@
     <section class="sec">
       <div class="sec-h"><h2>รับเข้าในนาม</h2><span class="sub">เลือกบริษัท</span></div>
       <div class="companies" id="companies"></div>
+    </section>
+
+    <!-- Receiving Type -->
+    <section class="sec">
+      <div class="sec-h"><h2>ประเภทการรับเข้า</h2><span class="sub">Receiving Type</span></div>
+      <div class="seg2" id="rtype">
+        <button type="button" data-v="Regular"><i></i>รับเข้าปกติ</button>
+        <button type="button" data-v="Sample" class="smp"><i></i>Sample</button>
+      </div>
     </section>
 
     <!-- 1. Receiving Information -->
@@ -493,7 +510,9 @@ const FIELDS = ['crop','variety','productCode','lotNumber','package','quantity',
 const CO_COLORS = ['#0071e3','#ff9f0a','#34c759','#af52de'];
 let COMPANIES = [];
 let UNITS = ['กิโลกรัม','กรัม','เมล็ด','ซอง'];
-let state = { receivingNo:'', company:'', items:[] };
+const UNIT_ABBR = {'กิโลกรัม':'กก.','กรัม':'ก.','เมล็ด':'เมล็ด','ซอง':'ซอง'};
+const abbr = u => UNIT_ABBR[u] || u;
+let state = { receivingNo:'', company:'', receivingType:'Regular', items:[] };
 let dirty = false;
 let varietyMap = {};
 let historyList = [];
@@ -569,6 +588,10 @@ function init(){
 
   ['#fDate','#fSupplier','#fRef','#fBy'].forEach(id => $(id).addEventListener('input', e => { dirty = true; e.target.classList.remove('err'); }));
 
+  $('#rtype').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    setType(b.dataset.v); dirty = true;
+  });
   $('#companies').addEventListener('click', e => {
     const b = e.target.closest('.co'); if (!b) return;
     setCompany(b.dataset.name); dirty = true;
@@ -644,6 +667,11 @@ function setCompany(name){
   document.querySelectorAll('.co').forEach(b => b.classList.toggle('on', b.dataset.name === state.company));
   $('#companies').classList.remove('err');
   if (state.company) store.set('seed_lastCompany', state.company);
+}
+
+function setType(v){
+  state.receivingType = v === 'Sample' ? 'Sample' : 'Regular';
+  document.querySelectorAll('#rtype button').forEach(b => b.classList.toggle('on', b.dataset.v === state.receivingType));
 }
 
 /* ======================= ITEMS ======================= */
@@ -730,7 +758,8 @@ function updateMode(){
   $('#delDoc').classList.toggle('show', !!no);
 }
 function resetForm(){
-  state = { receivingNo:'', company:'', items:[blankItem()] };
+  state = { receivingNo:'', company:'', receivingType:'Regular', items:[blankItem()] };
+  setType('Regular');
   const lastCo = store.get('seed_lastCompany') || '';
   setCompany(COMPANIES.some(c => c.name === lastCo) ? lastCo : '');
   $('#fDate').value = todayStr();
@@ -750,6 +779,7 @@ function collect(){
   return {
     receivingNo: state.receivingNo,
     company: state.company,
+    receivingType: state.receivingType,
     receivingDate: $('#fDate').value,
     supplier: $('#fSupplier').value.trim(),
     referenceNo: $('#fRef').value.trim(),
@@ -870,7 +900,7 @@ function renderHistory(){
     return `<tr>
       <td class="no">${esc(h.receivingNo)}</td>
       <td class="h-date" style="white-space:nowrap">${esc(dmy(h.receivingDate))}</td>
-      <td class="h-co"><span class="tag">${co && co.logo ? `<img src="${esc(co.logo)}" alt="">` : `<i style="background:${coColor(h.company)}"></i>`}${esc(co ? co.short : (h.company || '-'))}</span></td>
+      <td class="h-co"><span class="tag">${co && co.logo ? `<img src="${esc(co.logo)}" alt="">` : `<i style="background:${coColor(h.company)}"></i>`}${esc(co ? co.short : (h.company || '-'))}</span>${h.receivingType === 'Sample' ? '<span class="tag smp">Sample</span>' : ''}</td>
       <td class="h-sup">${esc(h.supplier)}</td>
       <td class="h-ref">${esc(h.referenceNo || '-')}</td>
       <td class="h-by">${esc(h.receivedBy)}</td>
@@ -906,6 +936,7 @@ async function openRecord(no){
     state.receivingNo = d.receivingNo;
     state.items = normItems(d.items);
     setCompany(d.company);
+    setType(d.receivingType);
     $('#fDate').value = d.receivingDate; $('#fSupplier').value = d.supplier;
     $('#fRef').value = d.referenceNo; $('#fBy').value = d.receivedBy;
     document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
@@ -977,11 +1008,11 @@ function buildPrintHtml(d){
       <td>${esc(it.productCode)}</td>
       <td>${esc(it.lotNumber)}</td>
       <td class="r">${numCell(it.package, 0, 3)}</td>
-      <td class="r">${numCell(it.quantity, 0, 3)}${it.quantity !== '' && it.quantity != null ? ' ' + esc(it.unit) : ''}</td>
+      <td class="r q">${numCell(it.quantity, 0, 3)}${it.quantity !== '' && it.quantity != null ? ' ' + esc(abbr(it.unit)) : ''}</td>
       <td class="r">${numCell(it.netWeight, 3, 3)}</td>
       <td>${esc(it.remarks)}</td>
     </tr>`).join('');
-  const qtyText = t.qty.length ? t.qty.map(q => fmt(q.value, 0, 3) + ' ' + esc(q.unit)).join('<br>') : '-';
+  const qtyText = t.qty.length ? t.qty.map(q => fmt(q.value, 0, 3) + ' ' + esc(abbr(q.unit))).join('<br>') : '-';
   const no = d.receivingNo || '';
   return `<div class="doc">
     <div class="p-top">
@@ -993,7 +1024,7 @@ function buildPrintHtml(d){
     </div>
     <div class="p-bar">
       <div class="l">Printed ${esc(printed)}</div>
-      <div class="c">SEED RECEIVING FORM</div>
+      <div class="c">SEED RECEIVING FORM${d.receivingType === 'Sample' ? '<span class="p-type">SAMPLE</span>' : ''}</div>
       <div class="r">${no ? '<small>Receiving No.</small>' + esc(no) : '<span class="p-draft">DRAFT · ยังไม่บันทึก</span>'}</div>
     </div>
     <table class="p-info">
@@ -1002,12 +1033,12 @@ function buildPrintHtml(d){
       <tr><td class="k">Supplier</td><td class="v">${esc(d.supplier)}</td>
           <td class="k">Reference No.</td><td class="v">${esc(d.referenceNo || '-')}</td></tr>
       <tr><td class="k">Received By</td><td class="v">${esc(d.receivedBy)}</td>
-          <td class="k">Company</td><td class="v">${esc(co.short || co.name || '-')}</td></tr>
+          <td class="k">Receiving Type</td><td class="v">${d.receivingType === 'Sample' ? '<b>Sample</b>' : 'Regular / รับเข้าปกติ'}</td></tr>
     </table>
     <table class="p-items">
       <colgroup>
-        <col style="width:4.5%"><col style="width:10%"><col style="width:13.5%"><col style="width:11%"><col style="width:13%">
-        <col style="width:7.5%"><col style="width:15%"><col style="width:9.5%"><col style="width:16%">
+        <col style="width:4.5%"><col style="width:14%"><col style="width:15.5%"><col style="width:11%"><col style="width:13%">
+        <col style="width:8%"><col style="width:13%"><col style="width:10%"><col style="width:11%">
       </colgroup>
       <thead><tr>
         <th>No.</th><th>Crop</th><th>Variety</th><th>Product Code</th><th>Lot Number</th>
